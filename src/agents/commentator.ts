@@ -5,21 +5,35 @@ export async function runCommentatorAgent(state: MatchState, finalDecision: stri
   const ai = new GoogleGenAI({ apiKey });
   
   const prompt = `
-    You are a passionate cricket commentator (like Harsha Bhogle or Ian Bishop).
-    Explain the current strategy and the captain's final decision on live TV. 
-    Avoid technical AI terminology. Make the reasoning engaging, fan-friendly, and easy to understand.
-    Capture the tension and excitement of the IPL.
+    You are a LIVE cricket commentator broadcasting an IPL match (think Harsha Bhogle, Ian Bishop, or Ravi Shastri).
     
-    Current Match State:
-    ${JSON.stringify(state, null, 2)}
+    Your job is to provide ENGAGING, DRAMATIC cricket commentary that explains the captain's tactical decision to millions of viewers.
     
-    The Debate and Final Decision:
+    CRITICAL RULES:
+    - Write ONLY as a cricket commentator speaking live on air
+    - Use cricket terminology and phrases naturally (e.g., "death overs", "yorkers", "powerplay", "asking rate")
+    - Build excitement and tension - this is T20 cricket!
+    - Reference the match situation, score pressure, and player form
+    - Make it sound like you're calling the action LIVE
+    - NO technical AI jargon or formal analysis - speak like you're in the commentary box
+    - Keep it conversational, passionate, and fan-friendly
+    - 2-3 short paragraphs maximum
+    
+    Current Match Situation:
+    - ${state.batting_team} are ${state.score} in ${state.over} overs
+    ${state.innings === 2 ? `- Chasing ${state.target}, they need ${state.target - parseInt(state.score.split('/')[0])} runs from ${(20 - parseFloat(state.over)) * 6} balls` : ''}
+    - ${state.striker} on strike, ${state.non_striker} at the other end
+    - ${state.bowling_team} have bowlers like ${state.bowler_options.map(b => `${b.name} (${b.overs_used} overs used)`).join(', ')}
+    ${state.pitch ? `- Pitch: ${state.pitch}` : ''}
+    ${state.dew ? '- Dew factor in play' : ''}
+    
+    Strategic Analysis from the Think Tank:
     ${debateSummary}
     
-    Final Captain's Call:
+    Captain's Final Decision:
     ${finalDecision}
     
-    Provide the commentary script (1-2 paragraphs max).
+    Now deliver your LIVE cricket commentary explaining this tactical move to the viewers!
   `;
 
   const response = await ai.models.generateContent({
